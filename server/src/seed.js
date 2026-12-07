@@ -111,7 +111,7 @@ export async function ensureSeed({ force = false } = {}) {
 }
 
 // Exécution directe : `npm run seed` (réinitialise les produits)
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await connectDB(process.env.MONGODB_URI);
   await ensureSeed({ force: process.argv.includes('--force') });
   await mongoose.disconnect();
