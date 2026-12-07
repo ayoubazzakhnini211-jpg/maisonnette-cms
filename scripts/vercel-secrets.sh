@@ -11,9 +11,19 @@ put() { # put NOM VALEUR : remplace la variable en production
   echo "✓ $1"
 }
 
-echo "URI MongoDB Atlas (Database > Connect > Drivers), avec /maisonnette avant le ?"
-read -rsp "MONGODB_URI : " MONGODB_URI; echo
-[[ "$MONGODB_URI" == mongodb* ]] || { echo "URI invalide"; exit 1; }
+# Cluster Atlas « crm-cluster », utilisateur « maisonnette » (droit readWrite sur la base maisonnette)
+ATLAS_HOST="crm-cluster.m38zuts.mongodb.net"
+if [[ -z "${MONGODB_URI:-}" ]]; then
+  read -rsp "Mot de passe de l'utilisateur Atlas « maisonnette » : " DB_PASSWORD; echo
+  [[ -n "$DB_PASSWORD" ]] || { echo "Mot de passe vide"; exit 1; }
+  ENC=$(DB_PASSWORD="$DB_PASSWORD" node -e "process.stdout.write(encodeURIComponent(process.env.DB_PASSWORD))")
+  MONGODB_URI="mongodb+srv://maisonnette:${ENC}@${ATLAS_HOST}/maisonnette?retryWrites=true&w=majority&appName=crm-cluster"
+fi
+echo "Test de connexion à Atlas…"
+MONGODB_URI="$MONGODB_URI" node --input-type=module -e "
+import mongoose from 'mongoose';
+try { await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 }); await mongoose.connection.db.collection('ping').findOne(); console.log('✓ Connexion Atlas OK'); process.exit(0); }
+catch (e) { console.error('✗ Connexion impossible :', e.message); process.exit(1); }" || exit 1
 
 read -rp "Client ID Google (Entrée pour passer) : " GOOGLE_CLIENT_ID
 
