@@ -98,15 +98,19 @@ export async function ensureSeed({ force = false } = {}) {
 
   const email = (process.env.ADMIN_EMAIL || 'admin@maisonnette.shop').toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
-  if (!(await Admin.exists({ email }))) {
+  const admin = await Admin.findOne({ email });
+  if (!admin) {
     if (!password) {
       console.warn('⚠️  ADMIN_PASSWORD manquant : aucun compte admin créé.');
     } else {
       await Admin.create({ email, passwordHash: await Admin.hash(password) });
       console.log(`👤 Compte admin créé : ${email}`);
     }
-  } else if (force && password) {
-    await Admin.updateOne({ email }, { passwordHash: await Admin.hash(password) });
+  } else if (password && !(await admin.checkPassword(password))) {
+    // ADMIN_PASSWORD a changé (ex. script relancé) : la base suit la variable d'environnement
+    admin.passwordHash = await Admin.hash(password);
+    await admin.save();
+    console.log('🔑 Mot de passe admin mis à jour depuis ADMIN_PASSWORD');
   }
 }
 
