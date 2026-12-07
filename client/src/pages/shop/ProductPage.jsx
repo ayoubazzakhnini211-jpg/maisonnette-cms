@@ -34,12 +34,12 @@ export default function ProductPage() {
   return (
     <div className="container pdp-page">
       <nav className="crumbs" aria-label="Fil d’Ariane">
-        <Link to="/">Accueil</Link><span>/</span><Link to="/#produits">Best-sellers</Link><span>/</span><span aria-current="page">{product.name}</span>
+        <Link to="/">Accueil</Link><span>/</span><Link to="/#collection">Collection</Link><span>/</span><span aria-current="page">{product.name}</span>
       </nav>
 
       <div className="pdp">
         <div className="pdp-media">
-          <ProductVisual product={product} size="xl" />
+          <ProductVisual product={product} size="xl" eager />
           {pct > 0 && <span className="badge badge-sale pdp-badge">−{pct} %</span>}
         </div>
 

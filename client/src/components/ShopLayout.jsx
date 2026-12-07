@@ -11,10 +11,10 @@ import { IconBag, IconUser, IconMenu, IconClose, IconCash, IconTruck, IconReturn
 export function Logo({ light = false }) {
   return (
     <Link to="/" className={`logo ${light ? 'logo-light' : ''}`} aria-label="Maisonnette, accueil">
-      <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
-        <rect width="64" height="64" rx="16" fill={light ? '#f6f2ea' : 'var(--brand)'} />
-        <path d="M15 32 32 17l17 15v15a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2z" fill={light ? 'var(--brand)' : '#f6f2ea'} />
-        <rect x="27.5" y="36" width="9" height="13" rx="2" fill="var(--sage)" />
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+        <path d="M5 15.5 16 6l11 9.5" className="logo-roof" />
+        <path d="M8 13.5V26h16V13.5" />
+        <path d="M13.5 26v-6.5h5V26" />
       </svg>
       <span>Maisonnette</span>
     </Link>
@@ -22,9 +22,10 @@ export function Logo({ light = false }) {
 }
 
 const NAV = [
-  { to: '/#produits', label: 'Best-sellers' },
+  { to: '/#collection', label: 'Collection' },
+  { to: '/#best-sellers', label: 'Best-sellers' },
   { to: '/#comment', label: 'Comment ça marche' },
-  { to: '/#faq', label: 'Questions fréquentes' },
+  { to: '/#faq', label: 'FAQ' },
 ];
 
 export default function ShopLayout() {
@@ -86,9 +87,10 @@ export default function ShopLayout() {
           <div className="header-actions">
             {!customer && <NavLink to="/connexion" className="signin-link">Se connecter</NavLink>}
             {account}
-            <button className="icon-btn cart-btn" onClick={() => setOpen(true)} aria-label={`Panier, ${count} article(s)`}>
-              <IconBag size={21} />
-              {count > 0 && <span className="cart-count">{count}</span>}
+            <button className="cart-btn" onClick={() => setOpen(true)} aria-label={`Panier, ${count} article(s)`}>
+              <IconBag size={20} />
+              <span className="cart-label">Panier</span>
+              <span className="cart-count">{count}</span>
             </button>
           </div>
         </div>
@@ -121,11 +123,13 @@ export default function ShopLayout() {
         <div className="container footer-grid">
           <div className="footer-brand">
             <Logo light />
-            <p>Des objets malins pour simplifier les petites corvées de la maison.</p>
+            <p>Des objets pensés pour simplifier le ménage, le rangement et le confort de la maison.</p>
+            <p className="footer-perks"><span>Paiement à la livraison</span><span>Livraison offerte dès {money(STORE.freeShippingFrom)}</span><span>Retours {STORE.returnDays} jours</span></p>
           </div>
           <div>
             <h4>Boutique</h4>
-            <Link to="/#produits">Best-sellers</Link>
+            <Link to="/#collection">La collection</Link>
+            <Link to="/#best-sellers">Best-sellers</Link>
             <Link to="/#comment">Comment ça marche</Link>
             <Link to={customer ? '/compte' : '/connexion'}>Mon compte</Link>
           </div>
@@ -143,7 +147,7 @@ export default function ShopLayout() {
           </div>
         </div>
         <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} Maisonnette</span>
+          <span>© {new Date().getFullYear()} Maisonnette. Tous droits réservés.</span>
           <Link to="/admin">Espace admin</Link>
         </div>
       </footer>

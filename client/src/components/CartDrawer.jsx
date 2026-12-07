@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import ProductVisual from './ProductVisual.jsx';
 import QtyStepper from './QtyStepper.jsx';
-import { IconCheck } from './Icons.jsx';
+import { IconCheck, IconClose } from './Icons.jsx';
 import { money, linePrice, FREE_SHIPPING_FROM } from '../utils.js';
 
 export default function CartDrawer() {
@@ -23,8 +23,8 @@ export default function CartDrawer() {
       <div className={`overlay ${cart.open ? 'show' : ''}`} onClick={() => cart.setOpen(false)} />
       <aside className={`drawer ${cart.open ? 'open' : ''}`} aria-hidden={!cart.open} aria-label="Panier">
         <div className="drawer-head">
-          <h2>Votre panier ({cart.count})</h2>
-          <button className="btn btn-icon btn-flat" onClick={() => cart.setOpen(false)} aria-label="Fermer">✕</button>
+          <h2>Votre panier <span className="muted">({cart.count})</span></h2>
+          <button className="btn btn-icon btn-flat" onClick={() => cart.setOpen(false)} aria-label="Fermer"><IconClose /></button>
         </div>
 
         {cart.items.length > 0 && (
@@ -60,7 +60,7 @@ export default function CartDrawer() {
                     </button>
                   )}
                 </div>
-                <button className="btn-flat remove" onClick={() => cart.remove(product._id)} aria-label={`Retirer ${product.name}`}>✕</button>
+                <button className="btn-flat remove" onClick={() => cart.remove(product._id)} aria-label={`Retirer ${product.name}`}><IconClose size={16} /></button>
               </div>
             ))
           )}

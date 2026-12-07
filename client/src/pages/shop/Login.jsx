@@ -19,7 +19,7 @@ export default function Login() {
         <ul className="checks small">
           <li>Vos infos de livraison pré-remplies</li>
           <li>L’historique et le suivi de vos commandes</li>
-          <li>Des offres réservées aux clients fidèles</li>
+          <li>Des commandes encore plus rapides</li>
         </ul>
         <p className="tiny muted">Pas envie de créer un compte ? Aucun problème : le bouton « Acheter » fonctionne sans connexion.</p>
       </div>
