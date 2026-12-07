@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../api.js';
+import { getAttribution } from '../../tracking.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import ProductVisual from '../../components/ProductVisual.jsx';
@@ -88,6 +89,7 @@ export default function Checkout() {
           shippingAddress: { line: form.line.trim(), city: form.city.trim(), zip: form.zip.trim(), country: form.country },
           // On n'envoie JAMAIS le numéro complet : uniquement la marque et les 4 derniers chiffres.
           payment: method === 'card' ? { method, brand: brand || 'Carte', last4: onlyDigits(card.number).slice(-4) } : { method },
+          attribution: getAttribution(),
         },
       });
       cart.clear();

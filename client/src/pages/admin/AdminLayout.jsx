@@ -14,6 +14,7 @@ const NAV = [
   { to: '/admin', end: true, label: 'Tableau de bord', d: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z' },
   { to: '/admin/commandes', label: 'Commandes', d: 'M6 7h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 7ZM9 7V6a3 3 0 0 1 6 0v1' },
   { to: '/admin/produits', label: 'Produits', d: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8' },
+  { to: '/admin/sources', label: 'Sources de trafic', d: 'M3 3v18h18M7 15l4-4 3 3 5-6' },
   { to: '/admin/clients', label: 'Clients', d: 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8' },
 ];
 

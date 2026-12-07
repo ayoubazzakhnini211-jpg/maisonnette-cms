@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import CartDrawer from './CartDrawer.jsx';
 import { money, FREE_SHIPPING_FROM } from '../utils.js';
+import { trackVisit } from '../tracking.js';
 
 export function Logo() {
   return (
@@ -24,6 +25,7 @@ export default function ShopLayout() {
   const { pathname } = useLocation();
 
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => { trackVisit(); }, []);
 
   return (
     <div className="shop">

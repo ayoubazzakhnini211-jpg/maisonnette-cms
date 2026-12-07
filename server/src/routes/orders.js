@@ -3,6 +3,7 @@ import Product from '../models/Product.js';
 import Order from '../models/Order.js';
 import Customer from '../models/Customer.js';
 import { optionalAuth, requireCustomer } from '../middleware/auth.js';
+import { readAttribution } from '../lib/source.js';
 
 const router = Router();
 
@@ -25,7 +26,7 @@ function linePrice(product, qty) {
  * Les prix sont toujours recalculés côté serveur : on ne fait jamais confiance au panier du navigateur.
  */
 router.post('/', optionalAuth, async (req, res) => {
-  const { items, contact, shippingAddress, payment, note } = req.body || {};
+  const { items, contact, shippingAddress, payment, note, attribution } = req.body || {};
 
   if (!Array.isArray(items) || items.length === 0) return res.status(400).json({ error: 'Panier vide' });
   if (!contact?.name || !contact?.email || !contact?.phone) {
@@ -103,6 +104,7 @@ router.post('/', optionalAuth, async (req, res) => {
     total,
     payment: pay,
     note,
+    attribution: readAttribution(attribution),
   });
 
   // Mise à jour du stock et des ventes

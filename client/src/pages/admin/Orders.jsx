@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 import StatusBadge from '../../components/StatusBadge.jsx';
+import { SourceTag } from '../../sources.jsx';
 import { money, formatDateTime } from '../../utils.js';
 
 const STATUSES = ['nouvelle', 'confirmée', 'expédiée', 'livrée', 'annulée'];
@@ -52,14 +53,15 @@ export default function Orders() {
         <div className="table-wrap">
           <table className="table">
             <thead>
-              <tr><th>Commande</th><th>Client</th><th>Articles</th><th>Paiement</th><th>Statut</th><th className="num">Total</th></tr>
+              <tr><th>Commande</th><th>Client</th><th>Source</th><th>Articles</th><th>Paiement</th><th>Statut</th><th className="num">Total</th></tr>
             </thead>
             <tbody>
-              {orders?.length === 0 && <tr><td colSpan="6" className="muted center">Aucune commande.</td></tr>}
+              {orders?.length === 0 && <tr><td colSpan="7" className="muted center">Aucune commande.</td></tr>}
               {orders?.map((o) => (
                 <tr key={o._id} className="clickable" onClick={() => setSelected(o)}>
                   <td><strong>{o.number}</strong><div className="muted tiny">{formatDateTime(o.createdAt)}</div></td>
                   <td>{o.contact.name}<div className="muted tiny">{o.shippingAddress.city}</div></td>
+                  <td className="small"><SourceTag source={o.attribution?.source} /></td>
                   <td className="small">{o.items.reduce((s, i) => s + i.qty, 0)} art.</td>
                   <td className="small">{o.payment.method === 'card' ? '💳 Carte' : '💵 Livraison'}<div><StatusBadge status={o.payment.status} /></div></td>
                   <td><StatusBadge status={o.status} /></td>
@@ -91,6 +93,13 @@ export default function Orders() {
                 <div>
                   <h4>Paiement</h4>
                   <p>{selected.payment.method === 'card' ? `Carte ${selected.payment.brand || ''} •••• ${selected.payment.last4}` : 'À la livraison (espèces)'}<br /><StatusBadge status={selected.payment.status} /></p>
+                </div>
+                <div>
+                  <h4>Provenance</h4>
+                  <p><SourceTag source={selected.attribution?.source} />
+                    {selected.attribution?.medium && <><br /><span className="muted small">{selected.attribution.medium}</span></>}
+                    {selected.attribution?.campaign && <><br /><span className="muted small">Campagne : {selected.attribution.campaign}</span></>}
+                  </p>
                 </div>
               </div>
 

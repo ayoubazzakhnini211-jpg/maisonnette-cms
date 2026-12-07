@@ -7,6 +7,7 @@ import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
 import orderRoutes, { FREE_SHIPPING_FROM, SHIPPING_FEE } from './routes/orders.js';
 import adminRoutes from './routes/admin.js';
+import trackRoutes from './routes/track.js';
 
 if (!process.env.JWT_SECRET) console.error('❌ JWT_SECRET manquant dans les variables d’environnement');
 
@@ -55,6 +56,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/track', trackRoutes);
 
 app.use((_req, res) => res.status(404).json({ error: 'Route introuvable' }));
 

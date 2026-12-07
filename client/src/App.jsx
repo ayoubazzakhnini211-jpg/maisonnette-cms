@@ -12,6 +12,7 @@ import Dashboard from './pages/admin/Dashboard.jsx';
 import AdminProducts from './pages/admin/Products.jsx';
 import AdminOrders from './pages/admin/Orders.jsx';
 import AdminCustomers from './pages/admin/Customers.jsx';
+import AdminSources from './pages/admin/Sources.jsx';
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="commandes" element={<AdminOrders />} />
         <Route path="produits" element={<AdminProducts />} />
         <Route path="clients" element={<AdminCustomers />} />
+        <Route path="sources" element={<AdminSources />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -43,6 +43,12 @@ const orderSchema = new mongoose.Schema(
       paidAt: Date,
     },
     status: { type: String, enum: ORDER_STATUSES, default: 'nouvelle' },
+    // D'où vient le client : instagram, tiktok, facebook, google, direct…
+    attribution: {
+      source: { type: String, default: 'direct', index: true },
+      medium: String,
+      campaign: String,
+    },
     note: String,
   },
   { timestamps: true }

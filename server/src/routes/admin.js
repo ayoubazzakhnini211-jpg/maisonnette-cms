@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import Product from '../models/Product.js';
 import Order, { ORDER_STATUSES } from '../models/Order.js';
 import Customer from '../models/Customer.js';
+import Visit from '../models/Visit.js';
 import { requireAdmin } from '../middleware/auth.js';
 
 const router = Router();
@@ -78,6 +79,61 @@ router.get('/stats', async (_req, res) => {
     topProducts,
     recent,
     lowStock,
+  });
+});
+
+/* ---------- Sources de trafic ---------- */
+router.get('/sources', async (req, res) => {
+  const days = [7, 30, 90, 365].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+  const since = new Date(Date.now() - days * 86400000);
+  const validOrders = { status: { $ne: 'annulée' }, createdAt: { $gte: since } };
+
+  const [visits, orders, campaigns, devices] = await Promise.all([
+    Visit.aggregate([
+      { $match: { createdAt: { $gte: since } } },
+      { $group: { _id: '$source', visits: { $sum: 1 } } },
+    ]),
+    Order.aggregate([
+      { $match: validOrders },
+      { $group: { _id: { $ifNull: ['$attribution.source', 'direct'] }, orders: { $sum: 1 }, revenue: { $sum: '$total' } } },
+    ]),
+    Order.aggregate([
+      { $match: { ...validOrders, 'attribution.campaign': { $nin: [null, ''] } } },
+      {
+        $group: {
+          _id: { source: '$attribution.source', medium: '$attribution.medium', campaign: '$attribution.campaign' },
+          orders: { $sum: 1 },
+          revenue: { $sum: '$total' },
+        },
+      },
+      { $sort: { revenue: -1 } },
+      { $limit: 20 },
+    ]),
+    Visit.aggregate([
+      { $match: { createdAt: { $gte: since } } },
+      { $group: { _id: '$device', visits: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const keys = new Set([...visits.map((v) => v._id), ...orders.map((o) => o._id)].filter(Boolean));
+  const sources = [...keys]
+    .map((key) => {
+      const v = visits.find((x) => x._id === key)?.visits || 0;
+      const o = orders.find((x) => x._id === key);
+      return { source: key, visits: v, orders: o?.orders || 0, revenue: o?.revenue || 0, conversion: v ? Math.min(1, (o?.orders || 0) / v) : 0 };
+    })
+    .sort((a, b) => b.revenue - a.revenue || b.visits - a.visits);
+
+  res.json({
+    days,
+    totals: {
+      visits: sources.reduce((s, x) => s + x.visits, 0),
+      orders: sources.reduce((s, x) => s + x.orders, 0),
+      revenue: sources.reduce((s, x) => s + x.revenue, 0),
+    },
+    sources,
+    campaigns: campaigns.map((c) => ({ ...c._id, orders: c.orders, revenue: c.revenue })),
+    devices: Object.fromEntries(devices.map((d) => [d._id, d.visits])),
   });
 });
 
