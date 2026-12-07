@@ -64,17 +64,14 @@ export default function ShopLayout() {
       {customer.avatar ? <img src={customer.avatar} alt="" referrerPolicy="no-referrer" className="icon-avatar" /> : <IconUser />}
     </NavLink>
   ) : (
-    <NavLink to="/connexion" className="icon-btn" aria-label="Se connecter" title="Se connecter"><IconUser /></NavLink>
+    <NavLink to="/connexion" className="icon-btn account-guest" aria-label="Se connecter" title="Se connecter"><IconUser /></NavLink>
   );
 
   return (
     <div className="shop">
       <div className="announce">
-        <div className="container announce-inner">
-          <span><IconTruck size={15} /> Livraison offerte dès {money(STORE.freeShippingFrom)}</span>
-          <span className="hide-md"><IconCash size={15} /> Paiement à la livraison</span>
-          <span className="hide-md"><IconReturn size={15} /> Retours sous {STORE.returnDays} jours</span>
-        </div>
+        <span>Livraison offerte dès {money(STORE.freeShippingFrom)}</span>
+        <span className="announce-extra">Paiement à la livraison</span>
       </div>
 
       <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
@@ -90,7 +87,7 @@ export default function ShopLayout() {
             <button className="cart-btn" onClick={() => setOpen(true)} aria-label={`Panier, ${count} article(s)`}>
               <IconBag size={20} />
               <span className="cart-label">Panier</span>
-              <span className="cart-count">{count}</span>
+              {count > 0 && <span className="cart-count">{count}</span>}
             </button>
           </div>
         </div>

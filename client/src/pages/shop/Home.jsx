@@ -34,11 +34,6 @@ export default function Home() {
               <a href="#collection" className="btn btn-primary btn-lg">Découvrir la collection</a>
               <a href="#best-sellers" className="btn btn-outline btn-lg">Nos best-sellers</a>
             </div>
-            <ul className="hero-perks">
-              <li><IconCash size={17} /> Paiement à la livraison</li>
-              <li><IconTruck size={17} /> Livraison {STORE.shippingDays}</li>
-              <li><IconReturn size={17} /> Retours {STORE.returnDays} jours</li>
-            </ul>
           </div>
 
           <div className="hero-media">
@@ -49,21 +44,20 @@ export default function Home() {
                   {discountPct(hero) > 0 && <span className="hero-badge">−{discountPct(hero)} %</span>}
                 </Link>
                 <Link to={`/produit/${hero.slug}`} className="hero-caption">
-                  <ProductVisual product={hero} size="xs" />
-                  <span>
+                  <span className="hero-caption-text">
                     <small>Produit phare</small>
                     <strong>{hero.name}</strong>
+                    <span className="hero-caption-price">
+                      {money(hero.price)}
+                      {hero.compareAtPrice > hero.price && <s>{money(hero.compareAtPrice)}</s>}
+                    </span>
                   </span>
-                  <span className="hero-caption-price">
-                    {money(hero.price)}
-                    {hero.compareAtPrice > hero.price && <s>{money(hero.compareAtPrice)}</s>}
-                  </span>
+                  <span className="hero-caption-go"><IconArrow size={17} /></span>
                 </Link>
               </>
             ) : (
               <div className="hero-frame skeleton" />
             )}
-            <p className="hero-rail" aria-hidden="true">Ménage · Rangement · Cuisine · Salle de bain · Confort</p>
           </div>
         </div>
       </section>
@@ -73,7 +67,7 @@ export default function Home() {
         <div className="container assurance-grid">
           <div><IconCash /><span><strong>Paiement à la livraison</strong>Réglez à la réception</span></div>
           <div><IconTruck /><span><strong>Livraison offerte</strong>Dès {money(STORE.freeShippingFrom)} d’achat</span></div>
-          <div><IconReturn /><span><strong>Retours {STORE.returnDays} jours</strong>Simples et sans frais cachés</span></div>
+          <div><IconReturn /><span><strong>Retours {STORE.returnDays} jours</strong>À compter de la réception</span></div>
           <div><IconBolt /><span><strong>Commande express</strong>Sans création de compte</span></div>
         </div>
       </section>

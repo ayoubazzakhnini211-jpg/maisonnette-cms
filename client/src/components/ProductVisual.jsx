@@ -1,27 +1,34 @@
 /**
- * Visuel produit.
- * - Photo renseignée dans l'admin (« URL de l'image ») : affichée en plein cadre.
- * - Sinon : mise en scène « studio » (mur + sol) dans une palette de neutres chauds
- *   commune à toute la boutique, pour garder une collection harmonieuse.
+ * Visuel produit, par ordre de priorité :
+ * 1. la photo renseignée dans l'admin (« URL de l'image »), en plein cadre ;
+ * 2. l'illustration studio du produit ;
+ * 3. à défaut, son pictogramme.
  */
-const BACKDROPS = ['#ECE7DE', '#E2E9E3', '#EEE6DB', '#E7E5DE', '#E9E2D6', '#DEE7E1', '#EAE4DA'];
+import ProductArt, { hasArt } from './ProductArt.jsx';
 
-function backdrop(key = '') {
-  let h = 0;
-  for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return BACKDROPS[h % BACKDROPS.length];
-}
+const BACKDROPS = {
+  'brosse-rotative-electrique': '#ebe5da',
+  'pommeau-de-douche-filtrant': '#dde7e2',
+  'nettoyeur-vapeur-portable': '#e9e2d6',
+  'organiseurs-de-frigo-transparents-set': '#dfe6e1',
+  'sacs-sous-vide-pompe-electrique': '#e8e3da',
+  'lampe-murale-led-sans-fil': '#d9d3c6',
+  'organiseur-coulissant-sous-l-evier': '#e4e8e0',
+  'rouleau-anti-poils-reutilisable': '#ece4da',
+  'diffuseur-effet-flamme': '#d8d6cc',
+  'machine-sous-vide-pour-aliments': '#e6e4da',
+};
 
 export default function ProductVisual({ product, size = 'md', eager = false }) {
-  const photo = product.image;
+  const { image, slug, name } = product;
   return (
-    <div className={`visual visual-${size} ${photo ? 'has-photo' : 'is-studio'}`} style={{ '--tint': backdrop(product.slug || product.name) }}>
-      {photo ? (
-        <img src={photo} alt={product.name} loading={eager ? 'eager' : 'lazy'} />
+    <div className={`visual visual-${size}`} style={{ '--tint': BACKDROPS[slug] || '#e9e5dc' }}>
+      {image ? (
+        <img src={image} alt={name} loading={eager ? 'eager' : 'lazy'} />
+      ) : hasArt(slug) ? (
+        <ProductArt slug={slug} label={name} variant={size} />
       ) : (
-        <span className="visual-stage">
-          <span className="visual-emoji" role="img" aria-label={product.name}>{product.emoji || '📦'}</span>
-        </span>
+        <span className="visual-emoji" role="img" aria-label={name}>{product.emoji || '📦'}</span>
       )}
     </div>
   );
