@@ -63,7 +63,7 @@ export default function Orders() {
                   <td>{o.contact.name}<div className="muted tiny">{o.shippingAddress.city}</div></td>
                   <td className="small"><SourceTag source={o.attribution?.source} /></td>
                   <td className="small">{o.items.reduce((s, i) => s + i.qty, 0)} art.</td>
-                  <td className="small">{o.payment.method === 'card' ? '💳 Carte' : '💵 Livraison'}<div><StatusBadge status={o.payment.status} /></div></td>
+                  <td className="small">{o.payment.method === 'card' ? 'Carte' : 'À la livraison'}<div><StatusBadge status={o.payment.status} /></div></td>
                   <td><StatusBadge status={o.status} /></td>
                   <td className="num"><strong>{money(o.total)}</strong></td>
                 </tr>

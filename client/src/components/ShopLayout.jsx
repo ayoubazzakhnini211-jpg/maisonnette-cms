@@ -1,73 +1,151 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import CartDrawer from './CartDrawer.jsx';
-import { money, FREE_SHIPPING_FROM } from '../utils.js';
+import { money } from '../utils.js';
 import { trackVisit } from '../tracking.js';
+import { STORE } from '../store.js';
+import { IconBag, IconUser, IconMenu, IconClose, IconCash, IconTruck, IconReturn } from './Icons.jsx';
 
-export function Logo() {
+export function Logo({ light = false }) {
   return (
-    <Link to="/" className="logo" aria-label="Maisonnette, accueil">
-      <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
-        <rect width="64" height="64" rx="14" fill="var(--brand)" />
-        <path d="M14 32 32 16l18 16v16a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z" fill="#f6efe3" />
-        <rect x="27" y="36" width="10" height="14" rx="2" fill="var(--gold)" />
+    <Link to="/" className={`logo ${light ? 'logo-light' : ''}`} aria-label="Maisonnette, accueil">
+      <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+        <rect width="64" height="64" rx="16" fill={light ? '#f6f2ea' : 'var(--brand)'} />
+        <path d="M15 32 32 17l17 15v15a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2z" fill={light ? 'var(--brand)' : '#f6f2ea'} />
+        <rect x="27.5" y="36" width="9" height="13" rx="2" fill="var(--sage)" />
       </svg>
       <span>Maisonnette</span>
     </Link>
   );
 }
 
+const NAV = [
+  { to: '/#produits', label: 'Best-sellers' },
+  { to: '/#comment', label: 'Comment ça marche' },
+  { to: '/#faq', label: 'Questions fréquentes' },
+];
+
 export default function ShopLayout() {
   const { count, setOpen } = useCart();
   const { customer } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  // Ancres (/#faq) : défiler jusqu'à la section ; sinon haut de page
+  useEffect(() => {
+    setMenu(false);
+    if (hash) {
+      const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 60);
+      return () => clearTimeout(t);
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
   useEffect(() => { trackVisit(); }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menu ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [menu]);
+
+  const account = customer ? (
+    <NavLink to="/compte" className="icon-btn" aria-label="Mon compte">
+      {customer.avatar ? <img src={customer.avatar} alt="" referrerPolicy="no-referrer" className="icon-avatar" /> : <IconUser />}
+    </NavLink>
+  ) : (
+    <NavLink to="/connexion" className="icon-btn" aria-label="Se connecter" title="Se connecter"><IconUser /></NavLink>
+  );
 
   return (
     <div className="shop">
-      <div className="announce">🚚 Livraison offerte dès {money(FREE_SHIPPING_FROM)}<span className="hide-sm"> · Paiement à la livraison disponible · Retours 30 jours</span></div>
-      <header className="site-header">
+      <div className="announce">
+        <div className="container announce-inner">
+          <span><IconTruck size={15} /> Livraison offerte dès {money(STORE.freeShippingFrom)}</span>
+          <span className="hide-md"><IconCash size={15} /> Paiement à la livraison</span>
+          <span className="hide-md"><IconReturn size={15} /> Retours sous {STORE.returnDays} jours</span>
+        </div>
+      </div>
+
+      <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="container header-inner">
+          <button className="icon-btn menu-btn" onClick={() => setMenu(true)} aria-label="Ouvrir le menu"><IconMenu /></button>
           <Logo />
-          <nav className="header-actions">
-            {customer ? (
-              <NavLink to="/compte" className="account-chip">
-                {customer.avatar ? <img src={customer.avatar} alt="" referrerPolicy="no-referrer" /> : <span className="avatar-fallback">{customer.name?.[0] || '?'}</span>}
-                <span className="hide-sm">{customer.name?.split(' ')[0] || 'Mon compte'}</span>
-              </NavLink>
-            ) : (
-              <NavLink to="/connexion" className="btn btn-ghost btn-sm">Se connecter</NavLink>
-            )}
-            <button className="cart-btn" onClick={() => setOpen(true)} aria-label={`Panier, ${count} article(s)`}>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M6 7h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 7Z" /><path d="M9 7V6a3 3 0 0 1 6 0v1" />
-              </svg>
+          <nav className="main-nav" aria-label="Navigation principale">
+            {NAV.map((n) => <Link key={n.to} to={n.to} className={pathname === '/' && hash === n.to.slice(1) ? 'active' : ''}>{n.label}</Link>)}
+          </nav>
+          <div className="header-actions">
+            {!customer && <NavLink to="/connexion" className="signin-link">Se connecter</NavLink>}
+            {account}
+            <button className="icon-btn cart-btn" onClick={() => setOpen(true)} aria-label={`Panier, ${count} article(s)`}>
+              <IconBag size={21} />
               {count > 0 && <span className="cart-count">{count}</span>}
             </button>
-          </nav>
+          </div>
         </div>
       </header>
+
+      {/* Menu mobile */}
+      <div className={`overlay ${menu ? 'show' : ''}`} onClick={() => setMenu(false)} />
+      <aside className={`mobile-menu ${menu ? 'open' : ''}`} aria-hidden={!menu} aria-label="Menu">
+        <div className="mobile-menu-head">
+          <Logo />
+          <button className="icon-btn" onClick={() => setMenu(false)} aria-label="Fermer le menu"><IconClose /></button>
+        </div>
+        <nav>
+          <Link to="/">Accueil</Link>
+          {NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}
+          <Link to={customer ? '/compte' : '/connexion'}>{customer ? 'Mon compte' : 'Se connecter'}</Link>
+        </nav>
+        <ul className="mobile-menu-perks">
+          <li><IconCash size={18} /> Paiement à la livraison</li>
+          <li><IconTruck size={18} /> Livraison offerte dès {money(STORE.freeShippingFrom)}</li>
+          <li><IconReturn size={18} /> Retours sous {STORE.returnDays} jours</li>
+        </ul>
+      </aside>
 
       <main>
         <Outlet />
       </main>
 
       <footer className="site-footer">
-        <div className="container footer-inner">
-          <div>
-            <Logo />
-            <p className="muted">Des objets malins, testés à la maison, pour gagner du temps chaque jour.</p>
+        <div className="container footer-grid">
+          <div className="footer-brand">
+            <Logo light />
+            <p>Des objets malins pour simplifier les petites corvées de la maison.</p>
           </div>
-          <div className="footer-cols">
-            <div><strong>Boutique</strong><Link to="/">Tous les produits</Link><Link to="/connexion">Mon compte</Link></div>
-            <div><strong>Aide</strong><span>Livraison 3 à 7 jours</span><span>Retours sous 30 jours</span></div>
+          <div>
+            <h4>Boutique</h4>
+            <Link to="/#produits">Best-sellers</Link>
+            <Link to="/#comment">Comment ça marche</Link>
+            <Link to={customer ? '/compte' : '/connexion'}>Mon compte</Link>
+          </div>
+          <div>
+            <h4>Aide</h4>
+            <Link to="/#faq">Questions fréquentes</Link>
+            <span>Livraison : {STORE.shippingDays}</span>
+            <span>Retours sous {STORE.returnDays} jours</span>
+          </div>
+          <div>
+            <h4>Paiement</h4>
+            <span>À la livraison (espèces)</span>
+            <span>Carte bancaire</span>
+            <span className="pay-marks"><b>VISA</b><b>Mastercard</b></span>
           </div>
         </div>
-        <div className="container footer-bottom muted">© {new Date().getFullYear()} Maisonnette · <Link to="/admin">Espace admin</Link></div>
+        <div className="container footer-bottom">
+          <span>© {new Date().getFullYear()} Maisonnette</span>
+          <Link to="/admin">Espace admin</Link>
+        </div>
       </footer>
 
       <CartDrawer />

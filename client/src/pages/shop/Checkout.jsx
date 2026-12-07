@@ -6,6 +6,7 @@ import { useCart } from '../../context/CartContext.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import ProductVisual from '../../components/ProductVisual.jsx';
 import QtyStepper from '../../components/QtyStepper.jsx';
+import { IconCard, IconCash, IconLock } from '../../components/Icons.jsx';
 import {
   money, linePrice, cardBrand, luhn, formatCardNumber, formatExpiry, expiryValid, onlyDigits,
 } from '../../utils.js';
@@ -153,12 +154,12 @@ export default function Checkout() {
             <div className="pay-methods" role="radiogroup">
               <label className={`pay-method ${method === 'card' ? 'active' : ''}`}>
                 <input type="radio" name="method" checked={method === 'card'} onChange={() => setMethod('card')} />
-                <span className="pay-title">💳 Carte bancaire</span>
+                <span className="pay-title"><IconCard size={18} /> Carte bancaire</span>
                 <span className="card-logos"><b>VISA</b><b>MC</b><b>AMEX</b></span>
               </label>
               <label className={`pay-method ${method === 'cod' ? 'active' : ''}`}>
                 <input type="radio" name="method" checked={method === 'cod'} onChange={() => setMethod('cod')} />
-                <span className="pay-title">💵 Paiement à la livraison</span>
+                <span className="pay-title"><IconCash size={18} /> Paiement à la livraison</span>
                 <span className="small muted">Vous payez en espèces au livreur</span>
               </label>
             </div>
@@ -195,7 +196,7 @@ export default function Checkout() {
           <button className="btn btn-primary btn-lg btn-block" disabled={submitting}>
             {submitting ? (method === 'card' ? 'Paiement en cours…' : 'Validation…') : method === 'card' ? `Payer ${money(cart.total)}` : `Confirmer la commande · ${money(cart.total)}`}
           </button>
-          <p className="tiny muted center">🔒 Vos informations sont chiffrées. En commandant, vous acceptez nos conditions de vente.</p>
+          <p className="tiny muted center secure-note"><IconLock size={13} /> Vos informations sont chiffrées. En commandant, vous acceptez nos conditions de vente.</p>
         </form>
 
         <aside className="summary card">

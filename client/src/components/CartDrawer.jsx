@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import ProductVisual from './ProductVisual.jsx';
 import QtyStepper from './QtyStepper.jsx';
+import { IconCheck } from './Icons.jsx';
 import { money, linePrice, FREE_SHIPPING_FROM } from '../utils.js';
 
 export default function CartDrawer() {
@@ -31,7 +32,7 @@ export default function CartDrawer() {
             <p className="small">
               {cart.toFreeShipping > 0
                 ? <>Plus que <strong>{money(cart.toFreeShipping)}</strong> pour la livraison offerte</>
-                : <>🎉 La livraison est <strong>offerte</strong></>}
+                : <><IconCheck size={14} /> La livraison est <strong>offerte</strong></>}
             </p>
             <div className="bar"><span style={{ width: `${progress}%` }} /></div>
           </div>
